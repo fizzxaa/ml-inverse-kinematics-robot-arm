@@ -273,6 +273,9 @@ print("Model saved as ik_model.pth")
 # ==============================
 # Export ONNX
 # ==============================
+import torch
+
+model.eval()
 
 dummy_input = torch.randn(1, 3)
 
@@ -282,7 +285,8 @@ torch.onnx.export(
     "ik_model.onnx",
     input_names=["input"],
     output_names=["output"],
-    opset_version=18
+    opset_version=18,
+    do_constant_folding=True
 )
 
-print("Model exported successfully.")
+print("ONNX model exported successfully.")

@@ -44,7 +44,6 @@ This ensures fair comparison under the same forward kinematics and validation pi
 
 Forward kinematics implemented using Eigen.
 
-⸻
 
 4. Repository Structure
 
@@ -113,14 +112,17 @@ This generates:
 
 Analytical IK:
 	•	Accuracy: 97.59%
-	•	Mean time: 0.0010 ms
+    •   Collision-Free: 95.6853%
+	•   Mean time: 0.0010 ms
 	•	Deterministic solution
 
 ML IK:
-	•	Accuracy: 97.46%
-	•	Mean error: 0.0149 m
-	•	Mean time: 0.0133 ms
-	•	Max error observed: 0.5695 m
+	•	Accuracy: 95.5584%
+	•	Collision-Free: 97.7157%
+	•	Valid (Accurate + Safe): 93.2741%
+	•	Mean Error: 0.0225 m
+	•	Mean Time: 0.01395 ms
+	•	Max Error: 0.20346 m
 
 Both satisfy real-time constraints.
 
@@ -128,22 +130,25 @@ Both satisfy real-time constraints.
 
 A small number of ML predictions exhibit large position error despite analytical IK producing near-zero error.
 
-Example (Index 151):
+	Index: 58
+	•	Target Position: (-0.609151, -0.344518)
+	•	ML Predicted Position: (-0.571647, -0.399059)
+	•	ML Position Error: 0.0661903 m
+	•	Analytical Error: ~1.11e-16 m
 
-Target: (-0.3350, -0.0055)
-Predicted: (0.1985, 0.1936)
-ML error: 0.5695 m
-Analytical error: ~0
+Technical Interpretation
+	•	The target lies near the workspace boundary region.
+	•	In this region, the inverse kinematics mapping becomes highly nonlinear.
+	•	Small joint prediction deviations lead to amplified Cartesian position error.
+	•	Training data density is lower near extreme configurations.
+	•	The analytical solver remains numerically exact due to closed form geometric derivation.
 
-Observed patterns:
-	•	Most failures occur near workspace boundary (|r| ≈ 0.7 m)
-	•	Regions of high kinematic nonlinearity
-	•	Possible joint configuration ambiguity
-	•	Data sparsity in edge regions
+System-Level Insight
 
-The analytical solver remains exact due to geometric closed-form solution.
-
-This highlights that ML generalization degrades near boundary and nonlinear regions.
+This validates the hybrid design:
+	•	ML provides fast approximate inference.
+	•	Analytical IK guarantees exactness.
+	•	Fallback mechanism ensures robustness for high-error cases.
 
 10. Production Recommendation
 	•	Use Analytical IK when geometry is known and solvable.
