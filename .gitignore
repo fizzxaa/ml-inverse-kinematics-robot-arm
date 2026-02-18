@@ -1,0 +1,15 @@
+# C++ build
+cpp/build/
+
+# Python virtual env
+ml/venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Model training weights (optional)
+ml/*.pth
+
+# Mac
+.DS_Store
